@@ -44,3 +44,9 @@ List out the currently installed perl packages and use them to install in the ne
 
 	perlbrew install perl-5.40.2
 	perlbrew clone-modules perl-5.36.3 perl-5.40.2
+
+# Releasing ClusterSSH
+
+Run the Dist::Zilla release process (this checks `gh auth status`, runs tests, builds the tarball, uploads to CPAN, creates/pushes the git tag via `[@Git]`, and creates the GitHub Release):
+
+	dzil release

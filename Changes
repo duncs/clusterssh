@@ -1,6 +1,7 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+- Check `gh auth status` and automatically create GitHub releases in `dzil release`, and document the release process in `DEV` (Github issue #170)
 
 4.19      2026-04-28 21:18:40+01:00 Europe/London
 - Release all 4.18_xx changes inta new non-development release
