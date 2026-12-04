@@ -13,9 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         perl-version:
-#          - 'devel'
+          - 'devel'
           - 'latest'
-#          - '5.42'
+          - '5.42'
           - '5.40'
           - '5.38'
           - '5.36'
@@ -46,10 +46,24 @@ jobs:
         run: env
       - name: Perl info
         run: perl -V
+      - name: System packages
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential libssl-dev zlib1g-dev libx11-dev libxft-dev xterm
       - name: CPAN test modules
-        run: cpanm -n Pod::Coverage::TrustPod Test::Perl::Critic Test::Pod::Coverage Test::Pod Test::Trap
+        run: |
+          cpanm -n Pod::Coverage::TrustPod Test::Perl::Critic Test::Pod::Coverage Test::Pod Test::Trap || {
+            status=$?
+            cat /github/home/.cpanm/work/*/build.log
+            exit "$status"
+          }
       - name: CPAN build modules
-        run: cpanm -n Tk X11::Protocol X11::Protocol::Other
+        run: |
+          cpanm -n Tk X11::Protocol X11::Protocol::Other || {
+            status=$?
+            cat /github/home/.cpanm/work/*/build.log
+            exit "$status"
+          }
       - name: Initial Build
         run: perl Build.PL
       - name: Build the MANIFEST
