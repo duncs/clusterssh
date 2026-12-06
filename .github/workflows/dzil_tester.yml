@@ -52,16 +52,17 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential libssl-dev zlib1g-dev libx11-dev libxft-dev xterm
       - name: CPAN test modules
         run: |
-          cpanm -n Pod::Coverage::TrustPod Test::Perl::Critic Test::Pod::Coverage Test::Pod Test::Trap || {
+          PERL_CPANM_HOME=/tmp/cpanm cpanm -n Pod::Coverage::TrustPod Test::Perl::Critic Test::Pod::Coverage Test::Pod Test::Trap || {
             status=$?
-            cat /github/home/.cpanm/work/*/build.log
+            cat /tmp/cpanm/build.log 2>/dev/null || cat /tmp/cpanm/work/*/build.log
             exit "$status"
           }
       - name: CPAN build modules
         run: |
-          cpanm -n Tk X11::Protocol X11::Protocol::Other || {
+          export CFLAGS="-Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types"
+          PERL_CPANM_HOME=/tmp/cpanm cpanm -n --configure-args="CC='cc $CFLAGS'" Tk X11::Protocol X11::Protocol::Other || {
             status=$?
-            cat /github/home/.cpanm/work/*/build.log
+            cat /tmp/cpanm/build.log 2>/dev/null || cat /tmp/cpanm/work/*/build.log
             exit "$status"
           }
       - name: Initial Build
