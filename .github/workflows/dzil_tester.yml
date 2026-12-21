@@ -59,8 +59,16 @@ jobs:
           }
       - name: CPAN build modules
         run: |
-          export CFLAGS="-Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types"
-          PERL_CPANM_HOME=/tmp/cpanm cpanm -n --configure-args="CC='cc $CFLAGS'" Tk X11::Protocol X11::Protocol::Other || {
+          CFLAGS="-Wno-implicit-int -Wno-implicit-function-declaration -Wno-incompatible-pointer-types"
+          mkdir -p /tmp/cc-wrap
+          for compiler in cc gcc; do
+            real_compiler="$(command -v "$compiler" || true)"
+            if [ -n "$real_compiler" ]; then
+              printf '#!/bin/sh\nexec "%s" %s "$@"\n' "$real_compiler" "$CFLAGS" > "/tmp/cc-wrap/$compiler"
+              chmod +x "/tmp/cc-wrap/$compiler"
+            fi
+          done
+          PATH="/tmp/cc-wrap:$PATH" PERL_CPANM_HOME=/tmp/cpanm cpanm -n Tk X11::Protocol X11::Protocol::Other || {
             status=$?
             cat /tmp/cpanm/build.log 2>/dev/null || cat /tmp/cpanm/work/*/build.log
             exit "$status"
